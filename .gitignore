@@ -1,4 +1,4 @@
-*.log
+git*.log
 .DS_Store
 .env
 .env.backup
