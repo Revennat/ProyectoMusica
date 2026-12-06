@@ -11,7 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        //
+        Schema::create('canciones', function (Blueprint $table) {
+            $table->id();
+            $table->string('nombre')->unique();
+            $table->foreignId('cantante_id')->constrained('cantantes')->onDelete('cascade')->onUpdate('cascade');
+            $table->integer('duracion');
+            $table->boolean('activo')->default('1');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -19,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        //
+        Schema::dropIfExists('canciones');
     }
 };

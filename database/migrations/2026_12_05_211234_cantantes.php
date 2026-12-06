@@ -11,7 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        //
+        Schema::create('cantantes', function (Blueprint $table) {
+            $table->id();
+            $table->string('nombre_artistico')->unique();
+            $table->date('fecha_nacimiento');
+            $table->boolean('activo')->default('1');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -19,6 +25,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        //
+        Schema::dropIfExists('cantantes');
     }
 };
