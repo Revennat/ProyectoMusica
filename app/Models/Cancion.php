@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use app\Models\Cantante;
+use App\Models\Cantante;
 
 class Cancion extends Model
 {
@@ -13,11 +13,20 @@ class Cancion extends Model
         'nombre',
         'cantante_id',
         'duracion',
+        'activo',
     ];
-    
+
+
+    protected function casts(){
+        return [
+            'duracion' => 'integer',
+            'activo' => 'boolean',
+        ];
+    }
+
 
     public function cantante(){
-        return $this->belongsTo(Cantante::class, 'cantante_id', 'id');
+        return $this->belongsTo(Cantante::class, 'cantante_id');
     }
 }
 

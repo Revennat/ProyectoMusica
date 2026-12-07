@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CantanteController;
+use App\Http\Controllers\CancionController;
 
 Route::post('/login', function (Request $request) {
         $credenciales = $request->validate([
@@ -27,20 +29,20 @@ Route::post('/login', function (Request $request) {
 
 Route::post('/register', function (Request $request) {
     $datos = $request->validate([
-        'name'     => ['required', 'string', 'max:255'],
+        'nombre'     => ['required', 'string', 'max:255'],
         'email'    => ['required', 'email', 'max:255', 'unique:users,email'],
         'password' => ['required', 'string', 'min:8', 'confirmed'],
     ]);
 
     $usuario = new User();
-    $usuario->name = $datos['name'];
+    $usuario->nombre = $datos['nombre'];
     $usuario->email = $datos['email'];
     $usuario->password = Hash::make($datos['password']);
     $usuario->save();
 
     return response()->json([
         'message' => 'Usuario registrado correctamente.',
-        'user' => $usuario->only(['id', 'name', 'email']),
+        'user' => $usuario->only(['id', 'nombre', 'email']),
     ], 201);
 })->middleware('throttle:5,1');
 
@@ -49,5 +51,25 @@ Route::middleware('auth:api')->group(function () {
             return $request->user();
         });
 
-        // Coloca aquí tus rutas de artistas y canciones que deban pedir token.
+        Route::post('/logout', function (Request $request) {
+            Auth::guard('api')->logout();
+            return response()->json(['message' => 'Cierre de sesión exitoso']);
+        });
+
+        Route::get('/cantantes', [App\Http\Controllers\CantanteController::class, 'readAll']);
+        Route::get('/cantantes/{id}', [App\Http\Controllers\CantanteController::class, 'readOne']);
+        Route::post('/cantantes', [App\Http\Controllers\CantanteController::class, 'store']);
+        Route::put('/cantantes/{id}', [App\Http\Controllers\CantanteController::class, 'update']);
+        Route::patch('/cantantes/{id}/toggle-active', [App\Http\Controllers\CantanteController::class, 'toggleActive']);
+        Route::delete('/cantantes/{id}', [App\Http\Controllers\CantanteController::class, 'delete']);
+
+        Route::get('/canciones', [App\Http\Controllers\CancionController::class, 'readAll']);
+        Route::get('/cantantes/{cantante}/canciones', [App\Http\Controllers\CancionController::class, 'readAllbyCantante']);
+        Route::get('/canciones/obtener-duracion/{orden}', [App\Http\Controllers\CancionController::class,'readAllByDuracionGlobal',])
+            ->where('orden', 'asc|desc');
+        Route::get('/cantantes/{cantante}/canciones/{idcancion}', [App\Http\Controllers\CancionController::class, 'readOne']);
+        Route::post('/cantantes/{cantante}/canciones', [App\Http\Controllers\CancionController::class, 'store']);
+        Route::put('/cantantes/{cantante}/canciones/{idcancion}', [App\Http\Controllers\CancionController::class, 'update']);
+        Route::patch('/cantantes/{cantante}/canciones/{idcancion}/toggle-active', [App\Http\Controllers\CancionController::class, 'toggleActive']);
+        Route::delete('/cantantes/{cantante}/canciones/{idcancion}', [App\Http\Controllers\CancionController::class, 'delete']);
 });
